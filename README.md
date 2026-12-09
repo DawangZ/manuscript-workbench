@@ -12,43 +12,30 @@
 
 ## 你怎么做？
 
-[下载工作台](https://github.com/DawangZ/manuscript-workbench/archive/refs/heads/main.zip)并解压。把 `skills/` 下的四个文件夹复制到课题目录的 `.agents/skills/`，用 Codex 打开这个课题目录。
-
-```text
-我的课题/
-├── .agents/skills/   ← 放四个 Skill 文件夹
-├── 01-科研资料/      ← 放实验结果、图表、代码和笔记
-├── 02-参考文献/      ← 放要对照的论文
-├── 03-工作台流程/    ← 存大纲、结构审阅页和各轮稿件
-└── 04-投稿成稿/      ← 存论文模板和最终稿
-```
+[下载工作台](https://github.com/DawangZ/manuscript-workbench/archive/refs/heads/main.zip)，解压到你平时放研究资料的工作区。在这个工作区打开 Codex，依次发下面三句话。
 
 **第 1 步 · 定大纲**
 
 ```text
-用 $research-framing 阅读 01-科研资料 和 02-参考文献。
-先说你认为最值得写的结果，以及它回答了什么问题，再问我第一个需要确认的问题。
-我们定下大纲后，把它存入 03-工作台流程。
+用工作台里的 research-framing Skill 读我的研究资料和参考文献。先说说你发现了什么新意，再和我一起定大纲。
 ```
 
 **第 2 步 · 审结构**
 
 ```text
-用 $manuscript-structure 根据我批准的大纲，列出各章要回答的问题和各单元的分工。
-把结构源稿和离线 HTML 审阅页存入 03-工作台流程，从第一章开始交我审阅。
+用工作台里的 manuscript-structure Skill，把我确认的大纲展开成各章和各单元的分工，生成离线审阅页，从第一章开始给我看。
 ```
 
 **第 3 步 · 写初稿**
 
 ```text
-用 $manuscript-drafting 按我批准的结构逐单元写正文，保留段落对应的证据来源。
-把各轮稿件存入 03-工作台流程。全文确认后，按我的论文模板整理成 LaTeX 稿，放入 04-投稿成稿。
+用工作台里的 manuscript-drafting Skill，按我确认的结构逐单元写正文，标明证据来源。全文确认后，按我的论文模板整理成 LaTeX 稿。
 ```
 
-已有初稿、只想修订时，直接从这句开始：
+**已有初稿？直接修订。**
 
 ```text
-用 $manuscript-revision 对照我的初稿和新结果，找出需要修改的段落，给我看改文和依据。
+用工作台里的 manuscript-revision Skill，对照初稿和新结果，找出需要改的段落，给我看改文和依据。
 ```
 
 Heng · [个人学术主页](https://dawangz.github.io/en/)
