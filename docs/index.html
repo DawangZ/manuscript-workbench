@@ -1,39 +1,174 @@
 <!doctype html>
-<html lang="zh-CN">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>编码耗时复测 · Manuscript Workbench 审阅示例</title>
-  <link rel="stylesheet" href="review.css">
-  <script src="review.js" defer></script>
-</head>
-<body>
-  <header><div class="bar"><a href="https://github.com/DawangZ/manuscript-workbench">Manuscript Workbench</a><span>论文审阅示例</span></div></header>
-  <main>
-    <h1>编码耗时复测</h1>
-    <p class="intro">高分辨率组修正了计时起点。请核对复测结果，决定论文中的哪些说法可以保留。</p>
-    <div class="layout">
-      <nav aria-label="论文结构"><h2>论文结构</h2><div id="units"></div><p id="progress"></p></nav>
-      <article aria-labelledby="title">
-        <p id="location"></p><h2 id="title"></h2>
-        <section><h3>固定审阅题</h3><p id="question"></p></section>
-        <section><h3>当前稿件</h3><blockquote id="claim"></blockquote></section>
-        <section><h3>实验依据</h3>
-          <table><caption>单张图像编码耗时中位数（ms）</caption>
-            <thead><tr><th scope="col">分辨率</th><th scope="col">方法 A 初测</th><th scope="col">方法 A 复测</th><th scope="col">基线</th></tr></thead>
-            <tbody><tr><th scope="row">低</th><td>8</td><td>8</td><td>10</td></tr><tr><th scope="row">高</th><td>18</td><td><strong>22</strong></td><td>20</td></tr></tbody>
-          </table>
-          <p class="fine">虚构示例。同一机器、同一批图像，每组运行十次。耗时越低越快。</p>
-        </section>
-        <details id="proposal"><summary>查看建议改文</summary><p id="suggestion"></p></details>
-        <section class="decision"><h3>作者审阅</h3>
-          <label for="note">意见</label><textarea id="note" rows="2" placeholder="例如：请说明高分辨率组复测后与基线相差多少。"></textarea>
-          <div class="buttons"><button id="accept" type="button">采用建议改文</button><button id="return" type="button">退回修改</button><button id="undo" type="button">撤销决定</button></div>
-          <p id="message" role="status"></p>
-        </section>
-      </article>
-    </div>
-    <footer><span>意见保存在当前浏览器。可导出 Markdown 交给写作 Agent。</span><button id="export" type="button">导出审阅意见 ↓</button></footer>
-    <noscript>请启用 JavaScript 以切换单元并保存审阅意见。</noscript>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>节点 2 · 固定题目审阅</title></head><body>
+<div id="role-app" data-theme="light">
+  <header class="app-header"><div><span class="eyebrow">节点 2 · 论文单元树</span><h1>固定题目审阅</h1></div><button id="theme" class="control">深色模式</button></header>
+  <div class="toolbar">
+    <div class="search-box"><input id="search" type="search" placeholder="查找单元或题目关键词…" aria-label="查找功能单元"><div id="results" hidden></div></div>
+    <div class="tools"><button id="expand" class="control">展开全部</button><button id="collapse" class="control">折叠到章节</button><button id="fit" class="control">适应视图</button><button id="minus" class="control" aria-label="缩小">−</button><output id="zoom">100%</output><button id="plus" class="control" aria-label="放大">＋</button><button id="export" class="control">导出结构图</button><button id="feedback" class="control primary" disabled>导出意见</button></div>
+  </div>
+  <main class="workspace">
+    <div id="canvas"><svg id="tree" aria-label="科研论文角色结构树"><title>全文、五个主要部分与20个功能单元</title><g id="scene"></g></svg><div class="canvas-hint">拖动空白处平移 · 滚轮缩放 · 点选节点查看详情 · 圆钮展开或折叠</div></div>
+    <aside id="inspector" hidden aria-label="所选单元详情"><div class="inspector-top"><span id="kind"></span><button id="close" class="control" aria-label="关闭详情">×</button></div><div id="breadcrumb"></div><h2 id="node-title"></h2><div id="review-questions"></div><div id="definition" aria-live="polite"><section><h3>角色定位 <small>必须完成的任务</small></h3><p id="role"></p></section><section><h3>入口 <small>内容起点</small></h3><p id="entry"></p></section><section><h3>出口 <small>内容终点</small></h3><p id="exit"></p></section><section id="note-section"><h3>内部组织</h3><p id="note"></p></section></div></aside>
   </main>
+  <footer><span>5 个主要部分 <i>·</i> 20 个单元 · 57 道固定题目</span><span><span id="save-state" role="status">选中题目下的「写意见」可批注</span></span><span>roles.json · 离线快照</span></footer>
+</div>
+<style>
+html,body{margin:0!important;padding:0!important;width:100%;height:100%;overflow:hidden}
+#role-app{--bg:#f4f6fa;--panel:#fff;--ink:#182338;--muted:#657389;--line:#dce3ed;--accent:#3d5be0;--selected:#edf0ff;--dot:#d9e0ea;font-family:system-ui,'Microsoft YaHei','PingFang SC',sans-serif!important;color:var(--ink);background:var(--bg);display:flex;flex-direction:column;height:100vh;height:100dvh;min-height:400px;font-size:14px;line-height:1.6;color-scheme:light}
+#role-app[data-theme=dark]{--bg:#101824;--panel:#192332;--ink:#e1e8f5;--muted:#9daec5;--line:#344154;--accent:#9baaff;--selected:#2b3655;--dot:#283547;color-scheme:dark}
+#role-app *{box-sizing:border-box}#role-app [hidden]{display:none!important}
+#role-app h1,#role-app h2,#role-app h3,#role-app p{margin:0}#role-app button,#role-app input{font:inherit}
+#role-app .app-header{padding:22px 30px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--panel)}
+#role-app .eyebrow{font-size:12px;letter-spacing:2px;color:var(--muted)}#role-app h1{font-size:25px;font-weight:600;letter-spacing:-.5px;margin-top:5px}
+#role-app .control{background:var(--panel);color:var(--ink);border:1px solid var(--line);padding:7px 12px;border-radius:8px;cursor:pointer;white-space:nowrap;transition:background .15s}
+#role-app .control:hover{background:var(--selected)}#role-app .control:focus-visible,#role-app input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#role-app .primary{background:var(--accent);border-color:var(--accent);color:var(--panel)}
+#role-app .toolbar{padding:12px 30px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--panel);display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;z-index:3}
+#role-app .search-box{position:relative;flex:1;max-width:350px;min-width:200px}
+#role-app #search{padding:9px 13px;width:100%;border:1px solid var(--line);background:var(--bg);border-radius:9px;color:var(--ink)}
+#role-app #results{position:absolute;top:46px;left:0;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px;max-height:340px;overflow:auto;box-shadow:0 14px 30px #0002}
+#role-app #results button{display:block;width:100%;border:0;text-align:left;background:transparent;color:var(--ink);padding:9px;border-radius:6px;cursor:pointer}#role-app #results button:hover{background:var(--selected)}
+#role-app .tools{display:flex;gap:7px;align-items:center;flex-wrap:wrap}#role-app #zoom{width:47px;text-align:center;font-size:12px;font-variant-numeric:tabular-nums;color:var(--muted)}
+#role-app .workspace{display:flex;flex:1;min-height:0;position:relative;overflow:hidden}
+#role-app #canvas{position:relative;flex:1;min-width:0;overflow:hidden;background-image:radial-gradient(var(--dot) .8px,transparent .8px);background-size:20px 20px}
+#role-app #tree{display:block;width:100%;height:100%;touch-action:none;cursor:grab}#role-app #tree.dragging{cursor:grabbing}
+#role-app .canvas-hint{position:absolute;left:18px;bottom:14px;padding:4px 9px;color:var(--muted);background:var(--bg);font-size:11px;border-radius:5px;pointer-events:none}
+#role-app #inspector{width:340px;flex-shrink:0;background:var(--panel);border-left:1px solid var(--line);padding:22px;overflow:auto}
+#role-app .inspector-top{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:12px;letter-spacing:1px}
+#role-app #breadcrumb{font-size:11px;color:var(--muted);margin:16px 0 10px;overflow-wrap:anywhere}#role-app #breadcrumb button{border:0;background:none;color:var(--accent);padding:0;cursor:pointer}
+#role-app #node-title{font-size:21px;font-weight:600;line-height:1.45;margin-bottom:22px}
+#role-app #definition section{padding:17px 0;border-top:1px solid var(--line)}#role-app #definition h3{font-size:13px;font-weight:600;margin-bottom:8px}#role-app #definition small{font-size:11px;font-weight:400;color:var(--muted);margin-left:7px}
+#role-app #definition p{font-size:14px;line-height:1.85;overflow-wrap:anywhere}#role-app #note-section p{font-size:12px;color:var(--muted)}
+#role-app footer{display:flex;gap:20px;justify-content:space-between;padding:9px 24px;background:var(--panel);border-top:1px solid var(--line);font-size:11px;color:var(--muted);flex-wrap:wrap}#role-app footer i{font-style:normal;padding:0 8px}
+#role-app .tree-node{cursor:pointer}#role-app .tree-node:focus-visible{outline:none}#role-app .tree-node:focus-visible .node-box{stroke:var(--accent);stroke-width:3}
+#role-app .node-box{fill:var(--panel);stroke:var(--line);stroke-width:1.2}#role-app .tree-node:hover .node-box{stroke:var(--accent);stroke-width:1.8}
+#role-app .tree-node.selected .node-box{fill:var(--selected);stroke:var(--accent);stroke-width:2.3}
+#role-app .node-label{fill:var(--ink);font-size:15px;font-weight:500;font-family:system-ui,'Microsoft YaHei',sans-serif}
+#role-app .node-id{fill:var(--muted);font-size:11px;font-family:system-ui,'Microsoft YaHei',sans-serif;letter-spacing:1px}
+#role-app .edge{fill:none;stroke:var(--line);stroke-width:1.7}#role-app .edge.active{stroke:var(--accent);stroke-width:2.1}
+#role-app .toggle{cursor:pointer}#role-app .toggle circle{fill:var(--panel);stroke:var(--line);stroke-width:1.5}#role-app .toggle text{fill:var(--muted);font-size:17px;text-anchor:middle;dominant-baseline:central;font-family:system-ui}
+#role-app .toggle:hover circle{stroke:var(--accent)}
+@media(max-width:800px){#role-app .app-header{padding:15px 18px}#role-app h1{font-size:21px}#role-app .toolbar{padding:10px 18px}#role-app #inspector{position:absolute;right:0;top:0;bottom:0;width:min(340px,90%);box-shadow:-12px 0 30px #0002;z-index:2}#role-app footer span:nth-child(2){display:none}}
+@media(max-width:480px){#role-app .toolbar{gap:8px}#role-app .search-box{max-width:none;width:100%}#role-app .tools{gap:5px}#role-app .control{font-size:12px;padding:7px 9px}#role-app .eyebrow{font-size:10px}#role-app h1{font-size:19px}#role-app .canvas-hint{max-width:90%;font-size:10px}#role-app footer{padding:7px 16px;gap:5px}}
+#role-app #inspector{width:clamp(340px,34vw,520px);box-sizing:border-box}
+#role-app .question-row{padding:13px 0;border-top:1px solid var(--line)}
+#role-app .question-text{display:block;font-size:15px;line-height:1.65}
+#role-app .question-row summary{color:var(--muted);font-size:12px;cursor:pointer;margin-top:4px}
+#role-app .question-row textarea{box-sizing:border-box;width:100%;min-height:65px;margin-top:7px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);font:inherit;padding:7px;resize:vertical}
+#role-app .question-nav{display:flex;justify-content:space-between;gap:8px;margin:12px 0}
+#role-app button:disabled{opacity:.5;cursor:default}
+@media(max-width:800px){#role-app #inspector{width:min(430px,94%)}}
+</style>
+<script type="application/json" id="advanced-data">[{"id":"I","name":"引言","role":"从应用背景与科学需求出发，明确研究问题，梳理已有方法并提炼关键挑战，进而引出本文思路、创新贡献及全文结构。","entry":"大方向应用对象的能力、价值与现实需求。","exit":"后续各章节的任务分工与组织顺序。","note":"科学需求及挑战应由背景、文献和问题分析独立支撑，再说明本文方法如何回应。研究对象与本文提出的方法应明确区分。","units":[["I01","应用背景","交代应用价值与现实制约，说明相关研究方向的实际意义。","大方向应用对象的能力与价值。","本文聚焦研究对象的实际应用实例。","仅停留在物理对象、系统应用与工程任务层；不提前引入数学求解形式、算法术语或本文方法细节。",["哪类技术提供什么能力？","哪些上层系统用这项能力完成什么任务？","本文聚焦其中哪个具体对象？"]],["I02","需求与难点","从具体应用和使用条件出发，说明任务对研究对象提出了什么要求，以及哪些特性或约束使这些要求难以满足。","I01 已聚焦的研究对象及其应用场景。","明确任务要求和困难成因，使读者能据此判断已有方法对该任务的适用性。","从使用条件写到任务要求，再解释困难成因；若需求源于应用规模或工况变化，交代这一变化怎样影响任务。严格停留在研究对象自身物理特性与任务约束引发的固有矛盾，禁止提前出现具体已有方法名、求解算法或数学验收术语（如先验、初始化、迭代、KKT、对偶等），假设读者未读过现有算法文献仍独立自洽。",["在本文关注的应用中，哪些使用条件或变化直接影响这项任务？","这些条件对任务提出了哪些具体要求？","研究对象有哪些特性，或任务受到哪些约束，使这些要求难以满足？"]],["I03","已有方法梳理","分类梳理已有方法的思路、进展与局限。","针对当前研究问题的已有方法分类。","各类方法的能力边界与局限。","按方法脉络组织并行段落。每个脉络单独成段，依次回答全部三题。",["这一路方法针对什么问题？","它采用什么思路，取得了什么效果？","将这一路方法用于本文的目标任务时，有哪些应用局限？"]],["I04","挑战提炼","对照任务需求，综合强相关方法已经取得的进展，提炼仍待解决的关键问题，说明进一步发展方法的必要性。","I02 提出的任务要求，以及 I03 梳理的相关方法、适用条件与能力边界。","明确已有进展之上仍须解决的关键问题，以及解决它时需要满足的要求，供 I05 提出思路。","围绕待解决的问题组织段落；在此单元才将 I02 的任务要求与 I03 暴露的方法局限正式转化为待攻克的具体技术挑战。同一问题涉及多条方法路线时放在一起比较，多个问题各有独立成因时分别展开。",["对照前述任务要求，相关方法已经解决了什么，在哪些条件下仍有局限？","综合这些进展与局限，仍待解决的关键问题是什么？为什么已有进展尚不足以解决它？"]],["I05","本文思路","回应前述挑战，概述本文的解决思路及各部分如何协同。","针对关键挑战提出的总体方法。","各部分相互衔接、完成研究任务的整体流程。","采用总—分结构。总述段回答第 1 题，每个组成部分各用一个分述段，依次回答第 2、3 题。",["针对前述挑战，本文的总体解决思路是什么，由哪几个部分协同完成？","这一部分回应哪项挑战，采用什么思路？","这一部分产生什么结果？该结果怎样供其他部分使用，或直接完成目标任务？"]],["I06","创新与贡献","提炼本文建立的认识、方法或能力，并交代验证支持。相对已有研究的增量以可核实的文献对照为依据。","本文建立的理论认识或方法创新。","验证结果所支持的性能、有效性与适用范围。",null,["本文建立了什么认识，其依据是什么？","本文实现了什么方法能力，回应了哪项挑战？","哪些结果支持上述贡献，适用范围到哪里？"]],["I07","全文结构","交代后续章节的内容分工，为读者提供阅读指引。","引言之后首个章节的主要任务。","最后一个章节的主要任务。",null,["后续各章分别承担什么内容？"]]]},{"id":"II","name":"问题建模与成因分析","role":"建立研究对象的数学描述与基准求解模型，客观分析基准模型未能满足研究要求的原因，为后续方法设计提供依据。","entry":"研究对象的基本组成、条件与假设。","exit":"对问题成因及其作用关系的理论认识。","note":"本部分到解释清楚问题为何产生为止。改进模型、算法和控制策略归入方法部分。章首可设置导入段，交代任务与建模思路：从研究任务的已知输入与期望输出开始，到后续模型需要建立联系的关键量与指标结束；该导入段不另计为核心功能单元。","units":[["II01","系统响应与物理量建模","说明研究对象如何产生响应，后文关心的物理量怎样由这一关系得到，以及这些关系在什么条件下成立。","引言中已经明确的具体研究对象。","可直接用于 II02 定义目标与约束的系统模型、物理量及其成立条件。",null,["研究对象由什么构成，其输入如何决定系统响应？","上述输入与响应关系在什么条件下成立？","后续问题建模需要哪些物理量？它们如何由上述模型得到？"]],["II02","基准求解模型","说明在上述物理关系下，本研究给定什么、要求什么，以及一个解满足什么条件才算完成任务。","II01 已定义的系统变量、物理量及其关系。","由决策变量、目标函数和约束组成的基准问题。",null,["在已定义的系统变量中，哪些量已知，哪些量需要求解？","研究目标是什么？如何用决策变量写出目标函数？","决策变量须满足哪些约束？将约束与目标函数合在一起，完整的基准问题如何表述？"]],["II03","问题成因分析","从基准模型中解释引言所述困难为何出现，进一步辨认哪些模型关系可以作为设计或检验方法的依据。","II02 建立的基准问题。","有依据的成因判断，以及可用于设计或检验后续方法的模型关系与成立条件。",null,["将基准模型用于本文任务时，引言所述的关键困难具体体现在哪些变量、约束或计算环节？它为何出现？","从上述模型及其分析中，可以得到哪些有助于设计或检验后续方法的判断？这些判断有什么依据，在什么条件下成立？"]]]},{"id":"III","name":"提出方法","role":"承接问题成因提出方法，按关键设计建立数学模型并分析局部性质，将各部分组织成完整流程，进而说明组合后的性质与总计算复杂度。","entry":"前章确定的关键问题及其成因。","exit":"由关键设计、数学模型和执行流程组成的完整方法，以及组合后的性质与总计算复杂度。","note":"III01 用一段总领全章。III02 为主体，按关键设计分小节，并在各节衔接相关性质与局部复杂度。III03 串联求解与实现，III04 按实际需要讨论组合后的性质及总复杂度。","units":[["III01","方法总体思路","作为第三章首段，承接第二章的分析，概括本文方法的核心思路，并说明这条思路怎样贯穿后续数理建模与算法设计。","II03 已揭示的关键成因，或已得到的、可供方法设计利用的模型性质。","读者理解本文为何采用这一思路、首先需要建立什么数学关系，以及该关系将怎样用于求解。","写成一个自然段。开头选取直接支撑方法的一项前章结论，随即引出核心思路；接着交代要将思路中的哪一部分具体化为模型或判据，以及它在算法中起什么作用。公式推导从 III02 展开。",["依据前章的哪项分析，本文采用什么核心思路解决所研究的问题？","落实这一思路，需要建立什么模型或数学关系？它将怎样用于算法设计？"]],["III02","数理推导与建模","承接 III01 的核心思路，围绕具体问题展开数理推导，建立相应的模型或数学关系，说明结果的成立条件及其物理或数学含义。","III01 提出的建模问题，以及第二章已定义的物理量、基本关系和模型假设。","针对所研究问题得到的模型、关系式或判据，以及由此能够作出的判断和该判断成立的条件。","按建模问题组织段落或小节。每项推导先说明要解决的问题，再从已知关系出发，给出必要的定义与关键推导，最后解释所得结果。多项推导若有依赖，按数学上的先后关系展开。",["围绕前述核心思路，这里需要建立哪些量之间的关系？它要回答什么具体问题？","从哪些已知关系出发，在什么假设或条件下，经过哪些关键推导可以得到这一结果？","所得结果对上述问题给出了什么判断？这一判断有何物理或数学含义？"]],["III03","算法设计与求解流程","依据 III02 建立的模型、关系式或判据，设计求解算法。说明关键步骤为何这样安排，以及给定输入后怎样得到最终结果。","III02 已建立的数学模型、所得结论及其成立条件。","一套可执行的求解流程，明确所需输入、关键操作、判断条件与最终输出，供 III04 据此分析整体方法的性质。","按实际求解顺序展开。在关键操作首次出现时，结合前述模型说明设计依据。若涉及分支或迭代，交代进入分支的条件、每轮更新的量和终止条件。",["给定哪些输入，算法从何处开始？选择这一起点的依据是什么？","从输入到结果，依次执行哪些关键操作？各步依据前述哪一关系或判据，所得结果怎样决定下一步？","在什么条件下求解完成？最终输出哪些量？"]],["III04","整体方法性质分析","在完整方法给出后，结合数学模型与算法设计，说明整体求解过程或最终结果具有哪些值得关注的性质，给出判断依据及成立条件。","III02 已建立的数学关系与判据，以及 III03 已明确的执行过程、终止条件和输出。","关于整体方法的性质结论，明确每项结论针对什么、依据何在、适用到哪里。","按需要说明的性质组织段落。每项先给出结论，再联系模型条件和算法环节说明理由。若计算代价是本文关注的问题，可结合问题规模、调用次数及共享计算分析总成本。",["结合本文的研究目标，完整求解过程或最终结果有哪些性质值得说明？","这些性质分别依据哪些数学关系和算法环节得出？各自在什么条件下成立？"]]]},{"id":"IV","name":"结果验证","role":"通过多个算例澄清提出方法的正确性、适用性及先进性。","entry":"需要检验的方法能力与主张。","exit":"证据支持的结论，以及这些结论的适用条件与验证边界。","note":"采用章首统一配置、按算例分节验证的结构。IV01 交代共用配置并简述算例；IV02–IV04 为并行算例，各自形成完整的场景、结果与解释叙述，按典型场景、挑战场景、实际场景展开。先进性通过各算例的比较体现，机制解释主要集中在 IV02。各算例补充特有设置或参数变化；实际场景的验证形式由具体研究决定。","units":[["IV01","统一配置与算例概述","交代各算例共用的方法参数和研究对象默认配置，并简述算例安排及验证侧重。","第三章已建立的方法及其运行所需的参数。","各算例的简要说明及其验证侧重。","置于首个算例之前，作为章首说明。先交代方法参数，再说明研究对象默认配置，最后用简短文字引出各算例；参数较多时可配表。",["本章采用哪些共用的方法参数，各自如何取值？","研究对象有哪些配置在各算例中共用？","本章安排哪些算例，各自侧重验证什么？"]],["IV02","典型场景验证","在简单、明确的典型场景中，验证方法的正确性，展示关键机制的作用，并通过对比说明相对已有方法的改进。","选定的典型场景及其求解任务，优先采用已发表的已知例证。","该场景下的方法正确性、机制作用及性能比较结论。","独立成节，按场景与任务、具体设置、过程与机制、结果对比展开。结合图表解释关键过程和最终结果，篇幅重点放在方法如何起作用及取得什么效果。",["选用什么典型场景，其来源和具体求解任务是什么？","在共用配置基础上，本算例需要补充哪些设置，采用哪些参照结果、对比方法和评价指标？","哪些中间结果体现了关键设计的作用？最终结果是否达到本算例规定的验收要求？","在相同任务要求下，与已有方法相比，所提方法的优势主要体现在哪些方面？哪些对比结果支持这一判断？"]],["IV03","挑战场景验证","在更具挑战性的场景中，考察方法对不同对象、任务或条件的适用性，并通过对比说明性能表现。","选定的挑战场景及其求解难点。","方法在该场景下的适用性及性能比较结论。","独立成节，按场景与挑战、具体设置、求解结果、性能比较展开。篇幅重点放在方法应对挑战的效果，以及影响结果的关键因素。",["选用什么挑战场景，其求解任务是什么，挑战具体体现在哪里？","在共用配置基础上，本算例需要补充哪些设置，采用哪些对比方法和评价指标？","上述挑战具体影响方法的哪个环节？哪些结果表明所提方法在这一条件下能够达到怎样的性能？","与已有方法相比，所提方法在主要指标上表现如何，哪些因素影响了这些表现？"]],["IV04","实际场景验证","将方法用于具有实际需求和实施条件的应用场景，验证任务完成效果，并说明实际条件对结果的影响。","选定的实际应用场景、任务需求及实施条件。","方法在该场景下的实际效果及其应用价值。","独立成节，按应用场景与需求、方法应用与验证设置、实际结果、效果解释展开。结合图表说明任务完成情况，篇幅重点放在实际需求的满足程度及关键影响因素。",["选用什么实际应用场景，需要完成什么任务，满足哪些具体要求？","如何将所提方法用于该场景，采用什么验证方式和具体设置？","得到了哪些结果，对照任务要求取得了什么实际效果？","哪些实际条件影响了这些结果，其影响如何解释？"]]]},{"id":"V","name":"结论","role":"回扣核心研究问题，归纳主要认识与贡献，并用关键验证结果收束全文。","entry":"本文实际处理的核心研究问题。","exit":"已有证据支持的研究成效与适用范围。","note":"只收束正文已经建立的认识与证据，不展开新的推导，也不引入未经论证的新主张。","units":[["V01","核心认识归纳","收束本文解决的问题与核心贡献，明确研究形成的主要认识。","本文实际处理的核心研究问题。","本文建立的核心认识及其对解决问题的意义。",null,["本文最终回答了哪个研究问题？","研究建立了什么核心认识？","这一认识怎样帮助解决原问题？"]],["V02","实际效果总结","归纳关键验证结果，说明研究贡献得到的证据支持。","实现研究目标的主要方法与技术要点。","代表性结果支持的性能、有效性与适用范围。",null,["方法在已测试任务中取得了什么实际效果？","哪些代表性结果最能说明效果及其边界？","还有哪些条件需要进一步验证？"]]]}]</script>
+<script>
+(()=>{
+ const app=document.getElementById('role-app'),$=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
+ const parts=JSON.parse($('advanced-data').textContent),svg=$('tree'),scene=$('scene'),canvas=$('canvas');
+ const all=new Map(),expanded=new Set(parts.map(p=>p.id));
+ const root={id:'ROOT',name:'方法创新类科研论文',parent:null,role:'围绕客观存在的科学需求与研究难点，建立问题认识、提出方法和验证证据，说明方法的创新贡献与实际价值。',entry:'客观存在的科学需求与待解决的研究难点。',exit:'经理论分析与结果验证支持的创新贡献和实际价值。',note:'基本沿用模板，允许按研究内容增删、重组。下层任务应覆盖上层任务，内容应落在上层边界内。'};
+ all.set(root.id,root);parts.forEach(p=>{all.set(p.id,{...p,parent:'ROOT'});p.units.forEach(u=>all.set(u[0],{id:u[0],name:u[1],parent:p.id,role:u[2],entry:u[3],exit:u[4],note:u[5],questions:u[6]}))});
+ let selected='ROOT',positions=new Map(),bounds={x:0,y:0,w:1240,h:790},view={x:0,y:0,k:1},drag=null,animation=0,ignoreClick=false;
+ function el(name,attrs={},text){const e=document.createElementNS(NS,name);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));if(text!==undefined)e.textContent=text;return e}
+ function pathIds(){const ids=new Set();let n=all.get(selected);while(n){ids.add(n.id);n=all.get(n.parent)}return ids}
+ function transform(){scene.setAttribute('transform',`translate(${view.x} ${view.y}) scale(${view.k})`);$('zoom').value=Math.round(view.k*100)+'%'}
+ function move(target,animate=true){cancelAnimationFrame(animation);if(!animate||matchMedia('(prefers-reduced-motion: reduce)').matches){view=target;transform();return}const start={...view},t0=performance.now();const step=t=>{const p=Math.min(1,(t-t0)/220),e=1-(1-p)**3;view={x:start.x+(target.x-start.x)*e,y:start.y+(target.y-start.y)*e,k:start.k+(target.k-start.k)*e};transform();if(p<1)animation=requestAnimationFrame(step)};animation=requestAnimationFrame(step)}
+ function fit(animate=true){const w=canvas.clientWidth,h=canvas.clientHeight,k=Math.min((w-70)/bounds.w,(h-80)/bounds.h,1.28);move({k:Math.max(.18,k),x:(w-bounds.w*k)/2-bounds.x*k,y:(h-bounds.h*k)/2-bounds.y*k-10},animate)}
+ function zoom(factor,x=canvas.clientWidth/2,y=canvas.clientHeight/2){cancelAnimationFrame(animation);const k=Math.max(.18,Math.min(2.5,view.k*factor));view={x:x-(x-view.x)*k/view.k,y:y-(y-view.y)*k/view.k,k};transform()}
+ function draw(){
+  positions=new Map([['ROOT',{x:500,y:25,w:240,h:76}]]);let bottom=220;
+  parts.forEach((p,i)=>{positions.set(p.id,{x:20+i*245,y:175,w:220,h:66});if(expanded.has(p.id))p.units.forEach((u,j)=>{positions.set(u[0],{x:42+i*245,y:285+j*68,w:198,h:52});bottom=Math.max(bottom,337+j*68)})});
+  bounds={x:0,y:10,w:1240,h:bottom+12};scene.replaceChildren();const active=pathIds();
+  parts.forEach(p=>{const c=positions.get(p.id),r=positions.get('ROOT');scene.append(el('path',{class:'edge'+(active.has(p.id)?' active':''),d:`M ${r.x+r.w/2} ${r.y+r.h} V 137 H ${c.x+c.w/2} V ${c.y}`}));if(expanded.has(p.id))p.units.forEach(u=>{const n=positions.get(u[0]);scene.append(el('path',{class:'edge'+(selected===u[0]?' active':''),d:`M ${c.x+c.w/2} ${c.y+c.h} V 259 H ${c.x+8} V ${n.y+n.h/2} H ${n.x}`}))})});
+  positions.forEach((p,id)=>{const n=all.get(id),g=el('g',{class:'tree-node'+(id===selected?' selected':''),'data-node':id,transform:`translate(${p.x} ${p.y})`,role:'button',tabindex:0,'aria-label':n.name+'，查看角色与出入口','aria-pressed':id===selected});g.append(el('rect',{class:'node-box',width:p.w,height:p.h,rx:id==='ROOT'?15:11}));g.append(el('text',{class:'node-id',x:15,y:20},id==='ROOT'?'全文架构':id+(parts.some(v=>v.id===id)?' / 主要部分':' / '+n.questions.length+' 题')));g.append(el('text',{class:'node-label',x:15,y:id==='ROOT'?50:p.h-13},n.name));g.addEventListener('click',()=>{if(!ignoreClick)select(id)});g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(id)}});scene.append(g);
+   if(parts.some(v=>v.id===id)){const t=el('g',{class:'toggle','data-toggle':id,transform:`translate(${p.x+p.w-16} ${p.y+17})`,role:'button',tabindex:0,'aria-label':(expanded.has(id)?'折叠':'展开')+n.name,'aria-expanded':expanded.has(id)});t.append(el('circle',{r:11}));t.append(el('text',{y:-1},expanded.has(id)?'−':'+'));const action=()=>{if(expanded.has(id)){expanded.delete(id);if(all.get(selected).parent===id)selected=id}else expanded.add(id);draw();if(!$('inspector').hidden)detail();};t.addEventListener('click',e=>{e.stopPropagation();action()});t.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();action()}});scene.append(t)}
+  });transform();
+ }
+ const units = parts.flatMap(part => part.units.map(unit => all.get(unit[0])));
+ const storageKey = 'manuscript-roles-review-4117';
+ let notes = {};
+ try { notes = JSON.parse(localStorage.getItem(storageKey) || '{}') || {}; } catch {}
+ function noteKey(unit, question) { return unit.id + '/' + question; }
+ function currentNotes() {
+   return units.flatMap(unit => unit.questions.map((question, index) => ({
+     unit, question, index, comment: notes[noteKey(unit, question)]
+   }))).filter(item => typeof item.comment === 'string' && item.comment.trim());
+ }
+ function updateExport() { $('feedback').disabled = currentNotes().length === 0; }
+ function showQuestions(unit) {
+   const panel = $('review-questions');
+   panel.replaceChildren();
+   if (!unit.questions) return;
+   const heading = document.createElement('h3');
+   heading.textContent = '固定题目';
+   panel.append(heading);
+   unit.questions.forEach((question,index) => {
+     const key = noteKey(unit, question);
+     const row = document.createElement('section');
+     row.className = 'question-row';
+     const title = document.createElement('strong');
+     title.className = 'question-text';
+     title.textContent = (index + 1) + '. ' + question;
+     const details = document.createElement('details');
+     const summary = document.createElement('summary');
+     summary.textContent = '写意见';
+     const input = document.createElement('textarea');
+     input.setAttribute('aria-label', unit.id + ' 第' + (index + 1) + '题的审阅意见');
+     input.placeholder = '建议如何调整这道题？';
+     input.value = notes[key] || '';
+     details.open = Boolean(input.value);
+     input.oninput = () => {
+       if (input.value.trim()) notes[key] = input.value; else delete notes[key];
+       try {
+         localStorage.setItem(storageKey, JSON.stringify(notes));
+         $('save-state').textContent = '意见已暂存于当前浏览器';
+       } catch { $('save-state').textContent = '浏览器未能暂存，请导出意见'; }
+       updateExport();
+     };
+     details.append(summary, input);
+     row.append(title, details);
+     panel.append(row);
+   });
+   const position = units.indexOf(unit);
+   const nav = document.createElement('nav');
+   nav.className = 'question-nav';
+   for (const [label, step] of [['上一单元',-1],['下一单元',1]]) {
+     const button = document.createElement('button');
+     button.className = 'control';
+     button.textContent = label;
+     const target = units[position + step];
+     button.disabled = !target;
+     if (target) button.onclick = () => select(target.id);
+     nav.append(button);
+   }
+   panel.append(nav);
+ }
+ $('feedback').onclick = () => {
+   const lines = ['# 固定题目审阅意见',''];
+   currentNotes().forEach(({unit,question,index,comment}) => {
+     lines.push('## ' + unit.id + ' ' + unit.name + ' · 第' + (index+1) + '题','',question,'',comment,'');
+   });
+   const url = URL.createObjectURL(new Blob([lines.join('\n')], {type:'text/markdown;charset=utf-8'}));
+   const link = document.createElement('a');
+   link.href = url;
+   link.download = '固定题目审阅意见.md';
+   link.click();
+   setTimeout(() => URL.revokeObjectURL(url),1000);
+ };
+ updateExport();
+ function detail(){const n=all.get(selected);showQuestions(n);$('inspector').scrollTop=0;$('kind').textContent=selected==='ROOT'?'全文架构':n.parent==='ROOT'?'主要部分':'功能单元';$('node-title').textContent=n.name;['role','entry','exit','note'].forEach(k=>$(k).textContent=n[k]||'');$('note-section').hidden=!n.note;const crumbs=[];let p=all.get(n.parent);while(p){crumbs.unshift(p);p=all.get(p.parent)};$('breadcrumb').replaceChildren();crumbs.forEach((a,i)=>{if(i)$('breadcrumb').append(' › ');const b=document.createElement('button');b.textContent=a.name;b.onclick=()=>select(a.id);$('breadcrumb').append(b)})}
+ function select(id,focus=false){selected=id;const n=all.get(id);if(n.parent&&n.parent!=='ROOT')expanded.add(n.parent);$('inspector').hidden=false;draw();detail();requestAnimationFrame(()=>{if(focus){const p=positions.get(id),k=Math.max(.85,Math.min(view.k,1.25));move({k,x:canvas.clientWidth/2-(p.x+p.w/2)*k,y:canvas.clientHeight*.4-(p.y+p.h/2)*k})}})}
+ $('close').onclick=()=>{$('inspector').hidden=true;fit()};$('expand').onclick=()=>{parts.forEach(p=>expanded.add(p.id));draw();fit()};$('collapse').onclick=()=>{expanded.clear();if(all.get(selected).parent!=='ROOT'&&selected!=='ROOT')selected=all.get(selected).parent;draw();if(!$('inspector').hidden)detail();fit()};$('fit').onclick=()=>fit();$('plus').onclick=()=>zoom(1.2);$('minus').onclick=()=>zoom(1/1.2);
+ $('theme').onclick=()=>{const dark=app.dataset.theme!=='dark';app.dataset.theme=dark?'dark':'light';$('theme').textContent=dark?'浅色模式':'深色模式'};
+ svg.addEventListener('wheel',e=>{e.preventDefault();const r=svg.getBoundingClientRect();zoom(Math.exp(-e.deltaY*.0015),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+ svg.addEventListener('pointerdown',e=>{if(e.target.closest('.tree-node,.toggle')||e.button!==0)return;cancelAnimationFrame(animation);svg.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,tx:view.x,ty:view.y};svg.classList.add('dragging');ignoreClick=false});
+ svg.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>4)ignoreClick=true;view.x=drag.tx+dx;view.y=drag.ty+dy;transform()});
+ function stopDrag(){drag=null;svg.classList.remove('dragging');setTimeout(()=>ignoreClick=false,0)}svg.addEventListener('pointerup',stopDrag);svg.addEventListener('pointercancel',stopDrag);
+ let matches=[];function search(){const q=$('search').value.trim().toLowerCase();$('results').replaceChildren();if(!q){$('results').hidden=true;return}matches=[...all.values()].filter(n=>[n.id,n.name,n.role,n.entry,n.exit,...(n.questions||[])].join(' ').toLowerCase().includes(q));$('results').hidden=false;if(!matches.length){$('results').textContent='没有匹配的功能单元';return}matches.forEach(n=>{const b=document.createElement('button');b.textContent=n.id+' · '+n.name;b.onclick=()=>{select(n.id,true);$('results').hidden=true};$('results').append(b)})}$('search').addEventListener('input',search);$('search').addEventListener('keydown',e=>{if(e.key==='Enter'&&matches.length){select(matches[0].id,true);$('results').hidden=true}if(e.key==='Escape')$('results').hidden=true});
+ document.addEventListener('pointerdown',e=>{if(!e.target.closest('.search-box'))$('results').hidden=true});
+ document.addEventListener('keydown',e=>{if(e.target.matches('input, textarea'))return;if(e.key==='f'||e.key==='F')fit();if(e.key==='+'||e.key==='=')zoom(1.2);if(e.key==='-')zoom(1/1.2);if(e.key==='Escape'){$('inspector').hidden=true;$('results').hidden=true;fit()}});
+ $('export').onclick=()=>{const exportSvg=el('svg',{xmlns:NS,width:bounds.w+40,height:bounds.h+50,viewBox:`-20 -10 ${bounds.w+40} ${bounds.h+50}`}),clone=scene.cloneNode(true);clone.removeAttribute('transform');clone.querySelectorAll('.toggle').forEach(n=>n.remove());const styles=getComputedStyle(app);clone.querySelectorAll('rect').forEach(r=>{r.setAttribute('fill',styles.getPropertyValue('--panel'));r.setAttribute('stroke',styles.getPropertyValue('--line'));r.setAttribute('stroke-width','1.3')});clone.querySelectorAll('path').forEach(p=>{p.setAttribute('fill','none');p.setAttribute('stroke',styles.getPropertyValue(p.classList.contains('active')?'--accent':'--line'));p.setAttribute('stroke-width','1.7')});clone.querySelectorAll('text').forEach(t=>{t.setAttribute('fill',styles.getPropertyValue(t.classList.contains('node-id')?'--muted':'--ink'));t.setAttribute('font-size',t.classList.contains('node-id')?'11':'15');t.setAttribute('font-family',"Microsoft YaHei, PingFang SC, sans-serif")});const bg=el('rect',{x:-20,y:-10,width:bounds.w+40,height:bounds.h+50,fill:styles.getPropertyValue('--bg')});exportSvg.append(bg,clone);const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(exportSvg)],{type:'image/svg+xml;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='科研论文角色树.svg';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+ select("I01");new ResizeObserver(()=>{svg.setAttribute('viewBox',`0 0 ${canvas.clientWidth} ${canvas.clientHeight}`)}).observe(canvas);requestAnimationFrame(()=>fit(false));
+})();
+</script>
+
 </body></html>
