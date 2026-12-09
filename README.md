@@ -17,25 +17,29 @@
 **第 1 步 · 定大纲**
 
 ```text
-用工作台里的 research-framing Skill 读我的研究资料和参考文献。先说说你发现了什么新意，再和我一起定大纲。
+请使用工作台中的 research-framing Skill，阅读我的研究资料和参考文献。
+先说明你认为最有新意的结果及其依据，再与我讨论并确定论文大纲。
 ```
 
 **第 2 步 · 审结构**
 
 ```text
-用工作台里的 manuscript-structure Skill，把我确认的大纲展开成各章和各单元的分工，生成离线审阅页，从第一章开始给我看。
+请使用工作台中的 manuscript-structure Skill，根据我确认的大纲，明确各章和各单元的写作任务。
+生成离线审阅页，从第一章开始，逐章交我审阅。
 ```
 
 **第 3 步 · 写初稿**
 
 ```text
-用工作台里的 manuscript-drafting Skill，按我确认的结构逐单元写正文，标明证据来源。全文确认后，按我的论文模板整理成 LaTeX 稿。
+请使用工作台中的 manuscript-drafting Skill，按我确认的结构逐单元起草正文，注明证据来源。
+待我确认全文后，按我的论文模板整理为 LaTeX 稿件。
 ```
 
 **已有初稿？直接修订。**
 
 ```text
-用工作台里的 manuscript-revision Skill，对照初稿和新结果，找出需要改的段落，给我看改文和依据。
+请使用工作台中的 manuscript-revision Skill，对照初稿与最新研究结果，指出需要修订的段落。
+请逐处给出建议改文，并说明修改依据。
 ```
 
 Heng · [个人学术主页](https://dawangz.github.io/en/)
