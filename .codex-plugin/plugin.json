@@ -1,0 +1,15 @@
+{
+  "name": "manuscript-workbench",
+  "version": "0.1.0",
+  "license": "MIT",
+  "author": {
+    "name": "Heng",
+    "url": "https://github.com/DawangZ"
+  },
+  "description": "从研究材料到可审阅的论文大纲、单元架构、正文和修订提案。",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Manuscript Workbench",
+    "shortDescription": "与作者一起规划、起草和修订科研论文"
+  }
+}
