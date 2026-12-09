@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>编码耗时复测 · Manuscript Workbench 审阅示例</title>
+  <link rel="stylesheet" href="review.css">
+  <script src="review.js" defer></script>
+</head>
+<body>
+  <header><div class="bar"><a href="https://github.com/DawangZ/manuscript-workbench">Manuscript Workbench</a><span>论文审阅示例</span></div></header>
+  <main>
+    <h1>编码耗时复测</h1>
+    <p class="intro">高分辨率组修正了计时起点。请核对复测结果，决定论文中的哪些说法可以保留。</p>
+    <div class="layout">
+      <nav aria-label="论文结构"><h2>论文结构</h2><div id="units"></div><p id="progress"></p></nav>
+      <article aria-labelledby="title">
+        <p id="location"></p><h2 id="title"></h2>
+        <section><h3>固定审阅题</h3><p id="question"></p></section>
+        <section><h3>当前稿件</h3><blockquote id="claim"></blockquote></section>
+        <section><h3>实验依据</h3>
+          <table><caption>单张图像编码耗时中位数（ms）</caption>
+            <thead><tr><th scope="col">分辨率</th><th scope="col">方法 A 初测</th><th scope="col">方法 A 复测</th><th scope="col">基线</th></tr></thead>
+            <tbody><tr><th scope="row">低</th><td>8</td><td>8</td><td>10</td></tr><tr><th scope="row">高</th><td>18</td><td><strong>22</strong></td><td>20</td></tr></tbody>
+          </table>
+          <p class="fine">虚构示例。同一机器、同一批图像，每组运行十次。耗时越低越快。</p>
+        </section>
+        <details id="proposal"><summary>查看建议改文</summary><p id="suggestion"></p></details>
+        <section class="decision"><h3>作者审阅</h3>
+          <label for="note">意见</label><textarea id="note" rows="2" placeholder="例如：请说明高分辨率组复测后与基线相差多少。"></textarea>
+          <div class="buttons"><button id="accept" type="button">采用建议改文</button><button id="return" type="button">退回修改</button><button id="undo" type="button">撤销决定</button></div>
+          <p id="message" role="status"></p>
+        </section>
+      </article>
+    </div>
+    <footer><span>意见保存在当前浏览器。可导出 Markdown 交给写作 Agent。</span><button id="export" type="button">导出审阅意见 ↓</button></footer>
+    <noscript>请启用 JavaScript 以切换单元并保存审阅意见。</noscript>
+  </main>
+</body></html>

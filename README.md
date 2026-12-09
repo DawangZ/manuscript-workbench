@@ -4,6 +4,8 @@
 
 用 Codex 讨论研究问题，把论证拆成作者可以逐项审阅的单元，再按获批结构写成论文。已有手稿也可以直接从一次结果更新开始。
 
+**[打开在线审阅示例 →](https://dawangz.github.io/manuscript-workbench/)**　在浏览器里对照一张复测表，审阅结果、结论和摘要中的三处表述。可以留下意见、采用或退回改文，并导出审阅记录。无需安装或登录。
+
 ## 快速开始
 
 下载并解压仓库。将 `skills/` 下的四个子目录复制到用户目录的 `.agents/skills/`，每个子目录都应直接包含一个 `SKILL.md`。同名目录已存在时先核对版本。打开自己的论文项目，在 Codex 中输入 `$` 选择相应 Skill；列表未刷新时重启 Codex。只想在一个项目中试用，可将四个目录放入该项目的 `.agents/skills/`。[Codex 的 Skill 安装位置](https://developers.openai.com/codex/skills/)
