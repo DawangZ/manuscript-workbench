@@ -1,6 +1,6 @@
 # Manuscript Workbench · 论文工作台
 
-作者 Heng · [GitHub 个人主页](https://github.com/DawangZ)
+作者 Heng · [个人学术主页](https://dawangz.github.io/en/)
 
 用 Codex 讨论研究问题，把论证拆成作者可以逐项审阅的单元，再按获批结构写成论文。已有手稿也可以直接从一次结果更新开始。
 
