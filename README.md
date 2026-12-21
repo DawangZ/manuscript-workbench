@@ -1,4 +1,4 @@
-# Manuscript Workbench · 论文工作台
+# Manuscript Workbench · 论文工作台 v0.2.2
 
 ## 你是否需要？
 
@@ -10,11 +10,17 @@
 
 **AI 写得挺顺，你却总想说一句“我不是这个意思”？** 工作台给你一套可以照着改的写作框架。哪项贡献唱主角，哪组结果撑得住结论，动笔前就聊清楚。Agent 心里有了谱，你也能少说几次“再改一版”。
 
-[看看这套论文单元树](https://dawangz.github.io/manuscript-workbench/)
+[在线查看论文单元树](https://dawangz.github.io/manuscript-workbench/) · 解压后也可双击 `docs/index.html` 查看本版。
+
+## 从大纲到初稿
+
+单元树的 57 道题用来检查内容是否齐全。起草时，Agent 会把篇幅留给同行理解本文贡献所需的关键推理。交稿前再精简重复解释，核对命题条件、证明和引文。结果章优先回答同行关心的比较问题，对关键机制还有疑问时，再用受控对照检验其作用。
+
+已有获批架构可以直接接续。[查看写作与审阅原则](skills/manuscript-drafting/references/writing.md) · [用虚构材料试写两个单元](examples/drafting/project.md)
 
 ## 你怎么做？
 
-[下载工作台](https://github.com/DawangZ/manuscript-workbench/archive/refs/heads/main.zip)，解压到你平时放研究资料的工作区。在这个工作区打开 Codex，依次发下面三句话。
+[下载工作台](https://github.com/DawangZ/manuscript-workbench/archive/refs/heads/main.zip)，解压到你平时放研究资料的工作区。在这个工作区打开 Codex，按进度使用下列提示词。
 
 **第 1 步 · 定大纲**
 
@@ -27,7 +33,7 @@
 **第 2 步 · 审结构**
 
 ```text
-请使用工作台中的 manuscript-structure Skill，根据我确认的大纲，明确各章和各单元的写作任务。
+请使用工作台中的 manuscript-structure Skill，根据我确认的大纲，明确各章和各单元要建立的判断、依据与前后联系。
 生成离线审阅页，从第一章开始，逐章交我审阅。
 ```
 

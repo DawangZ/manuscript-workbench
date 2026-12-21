@@ -1,8 +1,10 @@
 ---
 name: manuscript-drafting
-description: 依据已批准的单元架构起草科研论文正文，按作者批准的版本合章与合稿。
+description: 按获批单元架构起草方法类论文，组织模型与推导、筛选验证结果，按作者决定合章与合稿。
 ---
 
 # manuscript-drafting
 
-按 [工作流程](references/workflow.md) 执行当前任务。文中的“我”指论文作者。本 Skill 的资源路径相对于 SKILL.md。使用作者指定的论文目录保存版本、材料依据与审阅决定。新对话从项目已记录的版本与批准范围接续。 需要用 pdflatex 验证排版时，可调用本 Skill 的 scripts/compile-check.py，依次传入项目目录、构建输出目录和主 tex 文件名。
+按 [起草与合稿流程](references/workflow.md) 接续项目，并依该流程使用 [写作与审阅](references/writing.md)。支持逐单元审阅或按作者要求一次成稿。
+
+项目使用 pdflatex 时，可用 scripts/compile-check.py 依次传入项目目录、输出目录和主 tex 文件名，执行两遍编译。告警和版面另行检查。
